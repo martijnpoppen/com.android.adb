@@ -338,12 +338,13 @@
   },
   "source": "https://github.com/martijnpoppen/com.android.adb",
   "bugs": {
-    "url": "https://github.com/martijnpoppen/com.android.adb/issues"
+    "url": "https://community.homey.app/t/app-pro-android-control-beta/162642"
   },
   "author": {
     "name": "Martijn Poppen",
     "email": "adb@martijnpoppen.nl"
   },
+  "homeyCommunityTopicId": 162642,
   "flow": {
     "triggers": [
       {
