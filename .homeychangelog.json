@@ -103,5 +103,20 @@
     "pl": "Dodano kartę Flow do włączania i wyłączania „Utrzymuj połączenie”.",
     "ko": "'연결 계속 유지'를 켜거나 끄는 Flow 카드를 추가했습니다.",
     "ar": "تمت إضافة بطاقة Flow لتشغيل «إبقاء الاتصال مفتوحًا» أو إيقافه."
+  },
+  "1.1.6": {
+    "en": "Added a link to the community topic.",
+    "nl": "Link naar het community-topic toegevoegd.",
+    "de": "Link zum Community-Thema hinzugefügt.",
+    "fr": "Ajout d'un lien vers le sujet de la communauté.",
+    "it": "Aggiunto un link all'argomento della community.",
+    "sv": "Lade till en länk till community-tråden.",
+    "no": "La til en lenke til community-tråden.",
+    "es": "Añadido un enlace al tema de la comunidad.",
+    "da": "Tilføjede et link til community-tråden.",
+    "ru": "Добавлена ссылка на тему в сообществе.",
+    "pl": "Dodano link do tematu w społeczności.",
+    "ko": "커뮤니티 주제 링크를 추가했습니다.",
+    "ar": "تمت إضافة رابط إلى موضوع المجتمع."
   }
 }
