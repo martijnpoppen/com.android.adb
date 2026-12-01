@@ -6,6 +6,7 @@ const AdbClient = require('../../lib/AdbClient');
 const CredentialStore = require('../../lib/CredentialStore');
 const { pair } = require('../../lib/AdbPairing');
 const { localizeError } = require('../../lib/errors');
+const { findOpenPorts } = require('../../lib/PortFinder');
 
 class TabletDriver extends Homey.Driver {
 
@@ -112,9 +113,20 @@ class TabletDriver extends Homey.Driver {
     }
 
     this.log(`Connecting to ${host}:${port}...`);
-    const client = new AdbClient({ host, port, credentialStore: this.credentialStore });
+    let client = new AdbClient({ host, port, credentialStore: this.credentialStore });
     try {
-      await client.connect({ authTimeout: 60000 });
+      await client.connect({ authTimeout: 60000 }).catch(async (err) => {
+        // The port in the form is often an old one (it changes every time Wireless
+        // debugging is switched on): look for the port the device listens on now.
+        if (err.code !== 'ECONNREFUSED' || port === 5555) throw err;
+        this.error(`Nothing listens on ${host}:${port}, looking for the Wireless debugging port...`);
+        const found = await this.findAddress({ host, port, sameHost: true });
+        if (!found) throw err;
+        this.log(`Wireless debugging is on port ${found.port} (${found.how}), using that instead of ${port}`);
+        port = found.port;
+        client = new AdbClient({ host, port, credentialStore: this.credentialStore });
+        await client.connect({ authTimeout: 60000 });
+      });
       this.log(`Connected and authorized (${client.secure ? 'Wireless debugging / TLS' : 'classic ADB'})`);
       const model = await client.shell('getprop ro.product.model').catch(() => '');
       const serial = await client.shell('getprop ro.serialno').catch(() => '');
@@ -125,6 +137,68 @@ class TabletDriver extends Homey.Driver {
     } finally {
       await client.disconnect();
     }
+  }
+
+  /** Does a device that accepts our key (and has this serial number) answer ADB at host:port? */
+  async answersAt(host, port, serial) {
+    const client = new AdbClient({ host, port, credentialStore: this.credentialStore });
+    try {
+      await client.connect({ connectTimeout: 2000, authTimeout: 5000, purpose: 'port check' });
+      if (!serial) return true;
+      const found = String(await client.shell('getprop ro.serialno')).trim();
+      return !found || found === serial;
+    } catch (err) {
+      return false;
+    } finally {
+      await client.disconnect().catch(() => {});
+    }
+  }
+
+  /**
+   * Where a Wireless debugging device listens now. Nothing is taken on trust: Homey keeps
+   * announcements of ports that are long closed, so every candidate is connected to first.
+   * 1. what is announced on the network, newest first; 2. the open ports on the device itself.
+   *
+   * @param {object} opts
+   * @param {string} opts.host
+   * @param {number} opts.port the port that does not answer
+   * @param {string} [opts.serial] to recognise the device when its IP address changed too
+   * @param {boolean} [opts.sameHost] only accept announcements for this IP address
+   * @param {boolean} [opts.scan=true] also look at the ports themselves
+   * @param {number} [opts.scanFrom] continue an earlier look that ran out of time
+   * @returns {Promise<{ host, port, how }|null>} null: not found. On the opts object `scanned` is set
+   *   when the ports were looked at, and `scanNext` when that was cut short
+   */
+  async findAddress(opts) {
+    const { host, port, serial, sameHost = false, scan = true } = opts;
+    const tried = new Set([`${host}:${Number(port)}`]);
+    const fresh = (address, p) => !tried.has(`${address}:${Number(p)}`) && Boolean(tried.add(`${address}:${Number(p)}`));
+    let announced = [];
+    try {
+      announced = Object.values(this.getDiscoveryStrategy().getDiscoveryResults());
+    } catch (err) {
+      this.error('Discovery not available:', err.message);
+    }
+    const candidates = announced
+      .filter((result) => result.address && result.port)
+      .filter((result) => result.address === host || (!sameHost && serial && (result.name || '').includes(serial)))
+      .sort((a, b) => new Date(b.lastSeen || 0) - new Date(a.lastSeen || 0))
+      .slice(0, 6);
+    for (const { address, port: announcedPort } of candidates) {
+      if (!fresh(address, announcedPort)) continue;
+      if (await this.answersAt(address, Number(announcedPort), serial)) return { host: address, port: Number(announcedPort), how: 'announced on the network' };
+    }
+    if (!scan) return null;
+    const started = Date.now();
+    const { open, next } = await findOpenPorts(host, { from: opts.scanFrom });
+    opts.scanned = true;
+    opts.scanNext = next;
+    this.log(`Looked for open ports on ${host} for ${Math.round((Date.now() - started) / 100) / 10} s: ${open.length ? open.join(', ') : 'none'}${next ? ` (not finished, continuing at ${next} next time)` : ''}`);
+    for (const openPort of open) {
+      if (!fresh(host, openPort)) continue;
+      if (await this.answersAt(host, openPort, serial)) return { host, port: openPort, how: 'found by looking at the open ports' };
+    }
+    return null;
   }
 
   async onPair(session) {

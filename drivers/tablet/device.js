@@ -220,7 +220,7 @@ class TabletDevice extends Homey.Device {
           return await run(...args);
         } catch (err) {
           if (!isUnreachable(err) || this.client !== client) throw err;
-          const moved = await this.refreshFromDiscovery().catch((e) => { this.error(e); return false; });
+          const moved = await this.findAddress(err).catch((e) => { this.error(e); return false; });
           if (!moved) throw err;
           return this.client[method](...args);
         }
@@ -852,38 +852,80 @@ class TabletDevice extends Homey.Device {
     this.applyDiscovery(discoveryResult).catch(this.error);
   }
 
-  /** @returns {Promise<boolean>} true when the device moved to another address */
-  async applyDiscovery({ address, port, lastSeen }, { recheck = true } = {}) {
-    const settings = this.config;
-    // Classic network ADB on 5555 is a fixed port: leave it alone.
-    if (Number(settings.port) === 5555 || !address || !port) return false;
-    if (settings.host === address && Number(settings.port) === Number(port)) {
-      // Same address, but the device just showed up again (Wireless debugging
-      // was turned back on): don't wait for the next retry.
-      if (recheck && this.lastError && Date.now() - (this.lastDiscoveryPoll || 0) > 10000) {
-        this.lastDiscoveryPoll = Date.now();
-        this.poll().catch(this.error);
-      }
-      return false;
-    }
-    // An announcement from before the user typed an address is old news.
-    if (lastSeen && this.addressEnteredAt && new Date(lastSeen).getTime() < this.addressEnteredAt) return false;
-    this.log(`Device announced a new address: ${address}:${port} (was ${settings.host}:${settings.port})`);
-    await this.useAddress(address, Number(port));
-    return true;
+  /** The serial number, for devices whose id is one (not the random id of a device without). */
+  serial() {
+    const id = String(this.getData().id);
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? '' : id;
   }
 
   /**
-   * Fallback for when the announcement was missed: ask the discovery cache.
+   * The device announced an address. Homey also hands out announcements of ports that
+   * closed long ago (seen in diagnostic reports: a working port was replaced by an old
+   * one), so a different address is only taken over once the device answers there.
+   */
+  async applyDiscovery({ address, port }) {
+    const settings = this.config;
+    // Classic network ADB on 5555 is a fixed port: leave it alone.
+    if (Number(settings.port) === 5555 || !address || !port) return;
+    if (settings.host === address && Number(settings.port) === Number(port)) {
+      // Same address, but the device just showed up again (Wireless debugging
+      // was turned back on): don't wait for the next retry.
+      if (this.lastError && Date.now() - (this.lastDiscoveryPoll || 0) > 10000) {
+        this.lastDiscoveryPoll = Date.now();
+        this.poll().catch(this.error);
+      }
+      return;
+    }
+    const announced = `${address}:${Number(port)}`;
+    if (this.checkingAnnouncement === announced) return;
+    this.checkingAnnouncement = announced;
+    try {
+      if (await this.driver.answersAt(address, Number(port), this.serial())) {
+        this.staleAnnouncement = null;
+        this.log(`Device announced a new address: ${announced} (was ${settings.host}:${settings.port})`);
+        await this.useAddress(address, Number(port));
+      } else if (this.staleAnnouncement !== announced) {
+        this.staleAnnouncement = announced;
+        this.log(`Ignoring the announced address ${announced}: the device does not answer there, keeping ${settings.host}:${settings.port}`);
+      }
+    } finally {
+      this.checkingAnnouncement = null;
+    }
+  }
+
+  /**
+   * Nothing answers at the stored address: find where the device listens now
+   * (announcements, then its open ports) and move there.
    * @returns {Promise<boolean>} true when the device moved to another address
    */
-  async refreshFromDiscovery() {
-    const results = Object.values(this.driver.getDiscoveryStrategy().getDiscoveryResults());
-    // The name carries the serial; the same IP address is only second best.
-    const serial = this.getData().id;
-    const match = results.find((result) => (result.name || '').includes(serial))
-      || results.find((result) => this.onDiscoveryResult(result));
-    return match ? this.applyDiscovery(match, { recheck: false }) : false;
+  findAddress(err) {
+    if (Number(this.config.port) === 5555) return Promise.resolve(false);
+    if (!this.finding) {
+      this.finding = this.findAddressNow(err).finally(() => {
+        this.finding = null;
+      });
+    }
+    return this.finding;
+  }
+
+  async findAddressNow(err) {
+    const { host, port } = this.config;
+    // Looking at all ports is only useful while the device is there (it refuses the old
+    // port), and not on every retry: after 1, 2, 4 ... up to 15 minutes.
+    const now = Date.now();
+    const scan = err.code === 'ECONNREFUSED' && now >= (this.nextScanAt || 0);
+    const opts = { host, port, serial: this.serial(), scan, scanFrom: this.scanFrom };
+    const found = await this.driver.findAddress(opts);
+    if (opts.scanned) {
+      this.scanFrom = opts.scanNext || undefined;
+      // Cut short: go on at the next retry. Done: wait longer every time.
+      this.scanWait = opts.scanNext ? 0 : Math.min((this.scanWait || 30000) * 2, 15 * 60000);
+      this.nextScanAt = now + this.scanWait;
+    }
+    if (!found || this.config.host !== host || Number(this.config.port) !== Number(port)) return false;
+    this.log(`Nothing answers at ${host}:${port}; the device is at ${found.host}:${found.port} (${found.how})`);
+    await this.useAddress(found.host, found.port);
+    return true;
   }
 
   async useAddress(host, port) {
@@ -930,13 +972,14 @@ class TabletDevice extends Homey.Device {
       if (this.lastError || !this.getAvailable()) {
         this.log('Connected');
         this.lastError = null;
+        this.scanWait = 0; this.nextScanAt = 0; this.scanFrom = undefined;
         await this.setAvailable();
       }
     } catch (err) {
       // Log each distinct problem once instead of on every poll.
       if (this.lastError !== err.message) this.error('ADB error:', err.message);
       this.lastError = err.message;
-      // A changed Wireless debugging port was already looked up by the client (createClient).
+      // A changed Wireless debugging port was already looked for by the client (createClient).
       await this.setUnavailable(this.localizeError(err).message);
     }
   }
@@ -1034,7 +1077,6 @@ class TabletDevice extends Homey.Device {
   async onSettings({ newSettings, changedKeys }) {
     this.config = { ...newSettings };
     if (changedKeys.includes('host') || changedKeys.includes('port')) {
-      this.addressEnteredAt = Date.now();
       this.createClient(this.config);
     } else {
       this.client.setIdleTimeout(this.config.keep_alive === false ? IDLE_DISCONNECT_MS : 0);

@@ -232,20 +232,28 @@ const listen = (srv) => new Promise((r) => srv.listen(0, '127.0.0.1', () => r(sr
   await device.listener(true); await device.poll();
   console.log('9. after turning on: onoff =', device.caps.onoff);
   // The port changed while no check was running (keep-alive off): a command finds it itself.
-  device.config.port = 9; device.settings.port = 9; device.createClient({ host: '127.0.0.1', port: 9 });
+  const moveTo = (p) => { device.config.port = p; device.settings.port = p; device.createClient({ host: '127.0.0.1', port: p }); };
+  moveTo(9);
   await device.listener(true);
   console.log('9b. command followed the announced port:', device.settings.port === port);
   if (device.settings.port !== port) throw new Error('a failed command must look up the announced port');
-  // An address the user typed wins over an older announcement.
-  announced.x.lastSeen = new Date(Date.now() - 60000);
-  await device.onSettings({ newSettings: { ...device.settings, port: 9 }, changedKeys: ['port'] }); device.settings.port = 9;
-  const typedKept = await device.listener(true).then(() => false, (e) => e.message);
-  console.log('9c. typed port kept over an old announcement:', device.settings.port === 9, '|', String(typedKept).slice(0, 60));
-  if (device.settings.port !== 9 || !/Wireless debugging is still turned on/.test(typedKept)) throw new Error('old announcement / wireless message');
-  announced.x.lastSeen = new Date(Date.now() + 1000);
-  await device.onDiscoveryLastSeenChanged(announced.x); await device.poll();
-  if (device.settings.port !== port || !device.available) throw new Error('a new announcement must be followed');
-  console.log('9d. new announcement followed, available =', device.available);
+  // Homey also announces ports that closed long ago: a working port must survive that.
+  await device.applyDiscovery({ address: '127.0.0.1', port: 9 });
+  console.log('9c. old announcement ignored:', device.settings.port === port);
+  if (device.settings.port !== port) throw new Error('an announced port that does not answer must be ignored');
+  // Only an old announcement, and the stored port is closed: the open ports are searched.
+  announced = { x: { name: 'adb-MOCKSERIAL-abc123', address: '127.0.0.1', port: 9 } };
+  moveTo(10);
+  await device.listener(true);
+  console.log('9d. port found without a usable announcement:', device.settings.port === port);
+  if (device.settings.port !== port) throw new Error('the port must be found by looking at the open ports');
+  const formPort = (await driver.connectDevice({ host: '127.0.0.1', port: 9 })).port;
+  console.log('9e. pairing form with an old port connects on the real one:', formPort === port);
+  if (formPort !== port) throw new Error('pairing must find the real port');
+  const wirelessMessage = device.localizeError(Object.assign(new Error('x'), { code: 'ECONNREFUSED' })).message;
+  if (!/Wireless debugging is still turned on/.test(wirelessMessage)) throw new Error('wireless unreachable message');
+  announced = { x: { name: 'adb-MOCKSERIAL-abc123', address: '127.0.0.1', port } };
+  await device.poll();
   console.log('10. migrated caps:', device.added.join(','), '| state:', JSON.stringify(device.caps), 'volumeMax =', device.volumeMax, 'pluggedIn =', device.pluggedIn);
   await device.listeners.dim(0.6); await device.listeners.volume_set(0.5); await device.poll();
   console.log('11. after set: dim =', device.caps.dim, 'volume =', device.caps.volume_set,

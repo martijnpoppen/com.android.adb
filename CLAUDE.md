@@ -220,13 +220,23 @@ network with a pure-JavaScript ADB client. No adb binary, no adb server.
   device | requested }) per connection; the device logs both. `disconnect()` clears `this.adb`
   before Tango's `disconnected` fires, so that handler must not be the one to emit for it.
 - Android turns Wireless debugging off on reboot; the pairing itself survives.
-- Following the Wireless debugging port: the mDNS callbacks (`applyDiscovery`), plus
-  `createClient` wraps `shell`/`exec`: an unreachable error (`isUnreachable`) looks the device
-  up in the discovery cache (`refreshFromDiscovery`, serial in the name first, then same IP)
-  and retries once on the new address, so it also works for a command with keep-alive off and
-  on every retry. An announcement older than a manually typed address (`addressEnteredAt`) is
-  ignored. Wireless debugging devices (port != 5555) get `errors.unreachable_wireless`, which
-  tells the user to enter the port by hand if Homey doesn't find it. Mock only.
+- Following the Wireless debugging port. Diagnostic reports (1.1.5 / 1.1.6, 30 Nov) showed
+  Homey's mDNS results can be OLD: right after pairing on the correct port the device got
+  "announced a new address" with a closed port and went unavailable, and the pairing form
+  (prefilled from the same results) connected to a closed port after "Pairing code accepted".
+  So an announcement is never trusted: `applyDiscovery` only moves once `driver.answersAt()`
+  (ADB connect + serial check) succeeds there. `createClient` wraps `shell`/`exec`: on an
+  unreachable error `device.findAddress` → `driver.findAddress` tries the announced ports
+  (newest first) and then, only after ECONNREFUSED (device is there), looks for open ports in
+  30000-61000 with `lib/PortFinder.js` (128 at a time, max 12 s, continues next time if cut
+  short; repeated after 1, 2, 4 ... 15 min) and probes those. `connectDevice` (pair / repair
+  form) does the same when the typed port is refused. Wireless debugging devices (port !=
+  5555) get `errors.unreachable_wireless`. Mock only: how long the port search takes against
+  a real phone from a real Homey is NOT measured.
+- Diagnostic reports are readable with the PAT: `AthomApi.createDelegationToken({ audience:
+  'apps' })` from the Homey CLI, then homey-api `AthomAppsAPI.getBuilds` / `getCrashes({
+  appId, buildId: String(id) })`; the log is in `stack`. They hold users' IPs and sometimes
+  an e-mail address: keep them out of the repo.
 - Forum (Peter_Kawa, smarthomesven; Samsung): Wireless debugging switches itself off without
   a restart. Suspected: Wi-Fi reconnect / roaming to another access point (from memory AOSP
   AdbDebuggingManager disables it on a disconnect or BSSID change; not re-checked in source).
