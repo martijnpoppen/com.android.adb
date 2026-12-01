@@ -118,5 +118,20 @@
     "pl": "Dodano link do tematu w społeczności.",
     "ko": "커뮤니티 주제 링크를 추가했습니다.",
     "ar": "تمت إضافة رابط إلى موضوع المجتمع."
+  },
+  "1.1.7": {
+    "en": "Fixed devices switching to an old Wireless debugging port and becoming unavailable. Homey now finds the right port by itself, also while pairing.",
+    "nl": "Opgelost dat apparaten naar een oude poort van Draadloze foutopsporing overschakelden en onbereikbaar werden. Homey vindt de juiste poort nu zelf, ook tijdens het koppelen.",
+    "de": "Behoben: Geräte wechselten zu einem alten Port von Debugging über WLAN und waren nicht mehr erreichbar. Homey findet den richtigen Port jetzt selbst, auch beim Koppeln.",
+    "fr": "Correction : les appareils passaient sur un ancien port du débogage sans fil et devenaient indisponibles. Homey trouve maintenant le bon port tout seul, y compris pendant l'appairage.",
+    "it": "Corretto: i dispositivi passavano a una vecchia porta del debug wireless e diventavano non disponibili. Ora Homey trova da solo la porta giusta, anche durante l'abbinamento.",
+    "sv": "Åtgärdat: enheter bytte till en gammal port för Trådlös felsökning och blev otillgängliga. Homey hittar nu rätt port själv, även vid parkoppling.",
+    "no": "Rettet: enheter byttet til en gammel port for Trådløs feilsøking og ble utilgjengelige. Homey finner nå riktig port selv, også under paring.",
+    "es": "Corregido: los dispositivos cambiaban a un puerto antiguo de la depuración inalámbrica y dejaban de estar disponibles. Ahora Homey encuentra el puerto correcto por sí solo, también al emparejar.",
+    "da": "Rettet: enheder skiftede til en gammel port for Trådløs fejlretning og blev utilgængelige. Homey finder nu selv den rigtige port, også under parring.",
+    "ru": "Исправлено: устройства переключались на старый порт отладки по Wi-Fi и становились недоступны. Теперь Homey сам находит нужный порт, в том числе при сопряжении.",
+    "pl": "Naprawiono: urządzenia przełączały się na stary port debugowania bezprzewodowego i stawały się niedostępne. Homey sam znajduje teraz właściwy port, także podczas parowania.",
+    "ko": "기기가 예전 무선 디버깅 포트로 바뀌어 사용할 수 없게 되던 문제를 수정했습니다. 이제 페어링 중에도 Homey가 올바른 포트를 스스로 찾습니다.",
+    "ar": "تم إصلاح انتقال الأجهزة إلى منفذ قديم لتصحيح الأخطاء اللاسلكي وتعذّر الوصول إليها. يعثر Homey الآن على المنفذ الصحيح تلقائياً، أثناء الاقتران أيضاً."
   }
 }
