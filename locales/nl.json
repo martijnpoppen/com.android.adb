@@ -12,6 +12,7 @@
     "pairing_failed": "Koppelen mislukt. Controleer de koppelingscode en de koppelpoort en probeer het opnieuw.",
     "auth_timeout": "ADB-verificatie duurde te lang. Tik op \"Toestaan\" op het apparaat (en vink \"Altijd toestaan vanaf deze computer\" aan).",
     "unreachable": "Kan __address__ niet bereiken. Controleer of het apparaat aan staat, op hetzelfde netwerk zit en of Draadloze foutopsporing aan staat.",
+    "unreachable_wireless": "Kan __address__ niet bereiken. Controleer of het apparaat aan staat en of Draadloze foutopsporing nog aan staat: Android zet het uit na een herstart en soms als de wifi-verbinding verandert. Homey vindt de nieuwe poort daarna zelf. Lukt dat niet, vul dan de poort van het scherm Draadloze foutopsporing in bij de instellingen van dit apparaat.",
     "invalid_app": "Ongeldige app",
     "app_not_launchable": "__app__ kan niet worden geopend: de app heeft geen app-icoon",
     "enter_link": "Vul een link in",

@@ -220,6 +220,17 @@ network with a pure-JavaScript ADB client. No adb binary, no adb server.
   device | requested }) per connection; the device logs both. `disconnect()` clears `this.adb`
   before Tango's `disconnected` fires, so that handler must not be the one to emit for it.
 - Android turns Wireless debugging off on reboot; the pairing itself survives.
+- Following the Wireless debugging port: the mDNS callbacks (`applyDiscovery`), plus
+  `createClient` wraps `shell`/`exec`: an unreachable error (`isUnreachable`) looks the device
+  up in the discovery cache (`refreshFromDiscovery`, serial in the name first, then same IP)
+  and retries once on the new address, so it also works for a command with keep-alive off and
+  on every retry. An announcement older than a manually typed address (`addressEnteredAt`) is
+  ignored. Wireless debugging devices (port != 5555) get `errors.unreachable_wireless`, which
+  tells the user to enter the port by hand if Homey doesn't find it. Mock only.
+- Forum (Peter_Kawa, smarthomesven; Samsung): Wireless debugging switches itself off without
+  a restart. Suspected: Wi-Fi reconnect / roaming to another access point (from memory AOSP
+  AdbDebuggingManager disables it on a disconnect or BSSID change; not re-checked in source).
+  Homey cannot turn it back on.
 - App id is `com.android.adb` (changed from `com.example.adbtablet`: devices paired under the old id must be paired again). Author: Martijn Poppen <adb@martijnpoppen.nl>.
 
 ## Ideas not built yet

@@ -12,6 +12,7 @@
     "pairing_failed": "No se ha podido vincular. Comprueba el código y el puerto de vinculación e inténtalo de nuevo.",
     "auth_timeout": "Se agotó el tiempo de autenticación ADB. Toca \"Permitir\" en el dispositivo (y marca \"Permitir siempre desde este ordenador\").",
     "unreachable": "No se ha podido conectar con __address__. Comprueba que el dispositivo esté encendido, en la misma red y con la depuración inalámbrica activada.",
+    "unreachable_wireless": "No se ha podido conectar con __address__. Comprueba que el dispositivo esté encendido y que la depuración inalámbrica siga activada: Android la desactiva tras un reinicio y a veces cuando cambia la conexión Wi-Fi. Después, Homey encuentra el nuevo puerto por sí solo. Si no, introduce el puerto de la pantalla Depuración inalámbrica en los ajustes de este dispositivo.",
     "invalid_app": "App no válida",
     "app_not_launchable": "No se puede abrir __app__: no tiene icono en el menú de apps",
     "enter_link": "Introduce un enlace",

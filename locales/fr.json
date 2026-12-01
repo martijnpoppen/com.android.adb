@@ -12,6 +12,7 @@
     "pairing_failed": "L'association a échoué. Vérifiez le code et le port d'association, puis réessayez.",
     "auth_timeout": "Délai d'authentification ADB dépassé. Appuyez sur « Autoriser » sur l'appareil (et cochez « Toujours autoriser à partir de cet ordinateur »).",
     "unreachable": "Impossible de joindre __address__. Vérifiez que l'appareil est allumé, sur le même réseau, et que le débogage sans fil est activé.",
+    "unreachable_wireless": "Impossible de joindre __address__. Vérifiez que l'appareil est allumé et que le débogage sans fil est toujours activé : Android le désactive après un redémarrage et parfois quand la connexion Wi-Fi change. Homey retrouve ensuite le nouveau port tout seul. Sinon, saisissez le port affiché sur l'écran Débogage sans fil dans les paramètres de cet appareil.",
     "invalid_app": "App non valide",
     "app_not_launchable": "Impossible d'ouvrir __app__ : elle n'a pas d'icône de lancement",
     "enter_link": "Saisissez un lien",

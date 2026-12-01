@@ -12,6 +12,7 @@
     "pairing_failed": "Kopplingen misslyckades. Kontrollera kopplingskoden och kopplingsporten och försök igen.",
     "auth_timeout": "ADB-autentiseringen tog för lång tid. Tryck på ”Tillåt” på enheten (och markera ”Tillåt alltid från den här datorn”).",
     "unreachable": "Det gick inte att nå __address__. Kontrollera att enheten är på, i samma nätverk, och att Trådlös felsökning är aktiverat.",
+    "unreachable_wireless": "Det gick inte att nå __address__. Kontrollera att enheten är på och att Trådlös felsökning fortfarande är aktiverat: Android stänger av det efter en omstart och ibland när Wi-Fi-anslutningen ändras. Homey hittar sedan den nya porten själv. Om inte, ange porten från skärmen Trådlös felsökning i den här enhetens inställningar.",
     "invalid_app": "Ogiltig app",
     "app_not_launchable": "__app__ kan inte öppnas: appen har ingen startikon",
     "enter_link": "Ange en länk",

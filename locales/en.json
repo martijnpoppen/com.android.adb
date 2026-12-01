@@ -12,6 +12,7 @@
     "pairing_failed": "Pairing failed. Check the pairing code and pairing port and try again.",
     "auth_timeout": "ADB authentication timed out. Tap \"Allow\" on the device (and tick \"Always allow from this computer\").",
     "unreachable": "Could not reach __address__. Check that the device is on, on the same network, and that Wireless debugging is turned on.",
+    "unreachable_wireless": "Could not reach __address__. Check that the device is on and that Wireless debugging is still turned on: Android turns it off after a restart and sometimes when the Wi-Fi connection changes. Homey then finds the new port by itself. If it doesn't, enter the port from the Wireless debugging screen in this device's settings.",
     "invalid_app": "Invalid app",
     "app_not_launchable": "__app__ can't be opened: it has no launcher icon",
     "enter_link": "Enter a link",

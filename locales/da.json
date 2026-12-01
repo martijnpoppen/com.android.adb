@@ -12,6 +12,7 @@
     "pairing_failed": "Parringen mislykkedes. Tjek parringskoden og parringsporten, og prøv igen.",
     "auth_timeout": "ADB-godkendelsen fik timeout. Tryk på \"Tillad\" på enheden (og sæt flueben ved \"Tillad altid fra denne computer\").",
     "unreachable": "Kunne ikke nå __address__. Tjek, at enheden er tændt, er på samme netværk, og at Trådløs fejlretning er slået til.",
+    "unreachable_wireless": "Kunne ikke nå __address__. Tjek, at enheden er tændt, og at Trådløs fejlretning stadig er slået til: Android slår det fra efter en genstart og nogle gange, når Wi-Fi-forbindelsen ændres. Homey finder derefter selv den nye port. Hvis ikke, så indtast porten fra skærmen Trådløs fejlretning i indstillingerne for denne enhed.",
     "invalid_app": "Ugyldig app",
     "app_not_launchable": "__app__ kan ikke åbnes: den har intet appikon",
     "enter_link": "Angiv et link",

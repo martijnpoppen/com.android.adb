@@ -12,6 +12,7 @@
     "pairing_failed": "Accoppiamento non riuscito. Controlla il codice e la porta di accoppiamento e riprova.",
     "auth_timeout": "Autenticazione ADB scaduta. Tocca \"Consenti\" sul dispositivo (e seleziona \"Consenti sempre da questo computer\").",
     "unreachable": "Impossibile raggiungere __address__. Verifica che il dispositivo sia acceso, sulla stessa rete, e che il debug wireless sia attivo.",
+    "unreachable_wireless": "Impossibile raggiungere __address__. Verifica che il dispositivo sia acceso e che il debug wireless sia ancora attivo: Android lo disattiva dopo un riavvio e a volte quando cambia la connessione Wi-Fi. Homey trova poi da solo la nuova porta. In caso contrario, inserisci la porta mostrata nella schermata Debug wireless nelle impostazioni di questo dispositivo.",
     "invalid_app": "App non valida",
     "app_not_launchable": "Impossibile aprire __app__: non ha un'icona di avvio",
     "enter_link": "Inserisci un link",

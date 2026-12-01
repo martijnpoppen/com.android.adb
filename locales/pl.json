@@ -12,6 +12,7 @@
     "pairing_failed": "Parowanie nie powiodło się. Sprawdź kod parowania i port parowania, a potem spróbuj ponownie.",
     "auth_timeout": "Upłynął limit czasu uwierzytelniania ADB. Kliknij „Zezwól” na urządzeniu (i zaznacz „Zawsze zezwalaj z tego komputera”).",
     "unreachable": "Nie można połączyć się z __address__. Sprawdź, czy urządzenie jest włączone, w tej samej sieci i czy debugowanie bezprzewodowe jest włączone.",
+    "unreachable_wireless": "Nie można połączyć się z __address__. Sprawdź, czy urządzenie jest włączone i czy debugowanie bezprzewodowe jest nadal włączone: Android wyłącza je po ponownym uruchomieniu i czasem przy zmianie połączenia Wi-Fi. Homey sam znajdzie wtedy nowy port. Jeśli nie, wpisz port z ekranu Debugowanie bezprzewodowe w ustawieniach tego urządzenia.",
     "invalid_app": "Nieprawidłowa aplikacja",
     "app_not_launchable": "Nie można otworzyć __app__: aplikacja nie ma ikony w programie uruchamiającym",
     "enter_link": "Wpisz link",

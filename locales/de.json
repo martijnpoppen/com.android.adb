@@ -12,6 +12,7 @@
     "pairing_failed": "Kopplung fehlgeschlagen. Prüfe den Kopplungscode und den Kopplungsport und versuche es erneut.",
     "auth_timeout": "Zeitüberschreitung bei der ADB-Authentifizierung. Tippe auf dem Gerät auf \"Zulassen\" (und setze ein Häkchen bei \"Von diesem Computer immer zulassen\").",
     "unreachable": "__address__ ist nicht erreichbar. Prüfe, ob das Gerät eingeschaltet ist, im selben Netzwerk ist und Debugging über WLAN aktiviert ist.",
+    "unreachable_wireless": "__address__ ist nicht erreichbar. Prüfe, ob das Gerät eingeschaltet ist und Debugging über WLAN noch aktiviert ist: Android schaltet es nach einem Neustart und manchmal bei einer Änderung der WLAN-Verbindung aus. Homey findet den neuen Port danach selbst. Falls nicht, trage den Port vom Bildschirm Debugging über WLAN in den Einstellungen dieses Geräts ein.",
     "invalid_app": "Ungültige App",
     "app_not_launchable": "__app__ kann nicht geöffnet werden: Die App hat kein App-Symbol",
     "enter_link": "Gib einen Link ein",
