@@ -229,7 +229,11 @@ network with a pure-JavaScript ADB client. No adb binary, no adb server.
   unreachable error `device.findAddress` → `driver.findAddress` tries the announced ports
   (newest first) and then, only after ECONNREFUSED (device is there), looks for open ports in
   30000-61000 with `lib/PortFinder.js` (128 at a time, max 12 s, continues next time if cut
-  short; repeated after 1, 2, 4 ... 15 min) and probes those. `connectDevice` (pair / repair
+  short) and probes those. ONCE per outage (`portsSearched`, reset on any success), not
+  repeated: in 1.1.7 it repeated every 1..15 min while Wireless debugging was off, and
+  Peter_Kawa's Draytek (Homey and tablets on different subnets) blocked it as a port scan
+  and mailed him each time. The search also stops when most attempts get no answer
+  (`blocked`), and the device setting `port_search` (default on) turns it off. `connectDevice` (pair / repair
   form) does the same when the typed port is refused. Wireless debugging devices (port !=
   5555) get `errors.unreachable_wireless`. Mock only: how long the port search takes against
   a real phone from a real Homey is NOT measured.

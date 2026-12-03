@@ -190,9 +190,10 @@ class TabletDriver extends Homey.Driver {
     }
     if (!scan) return null;
     const started = Date.now();
-    const { open, next } = await findOpenPorts(host, { from: opts.scanFrom });
+    const { open, next, blocked } = await findOpenPorts(host, { from: opts.scanFrom });
     opts.scanned = true;
     opts.scanNext = next;
+    if (blocked) this.log(`Looking for open ports on ${host} got no answers: the device is gone, or a router blocks it as a port scan. Stopped.`);
     this.log(`Looked for open ports on ${host} for ${Math.round((Date.now() - started) / 100) / 10} s: ${open.length ? open.join(', ') : 'none'}${next ? ` (not finished, continuing at ${next} next time)` : ''}`);
     for (const openPort of open) {
       if (!fresh(host, openPort)) continue;

@@ -3621,6 +3621,41 @@
                 "ko": "기존 네트워크 ADB는 5555예요. 무선 디버깅(Android 11 이상)에서는 포트가 무작위로 정해지며, 기기가 네트워크에 포트를 알리면 자동으로 업데이트돼요.",
                 "ar": "5555 لـ ADB التقليدي عبر الشبكة. مع تصحيح الأخطاء اللاسلكي (Android 11 والإصدارات الأحدث) يكون المنفذ عشوائيًا ويتم تحديثه تلقائيًا عندما يعلن الجهاز عنه على الشبكة."
               }
+            },
+            {
+              "id": "port_search",
+              "type": "checkbox",
+              "value": true,
+              "label": {
+                "en": "Search for the port when it has changed",
+                "nl": "Poort zoeken als die veranderd is",
+                "de": "Port suchen, wenn er sich geändert hat",
+                "fr": "Rechercher le port quand il a changé",
+                "it": "Cerca la porta quando è cambiata",
+                "sv": "Sök efter porten när den har ändrats",
+                "no": "Søk etter porten når den er endret",
+                "es": "Buscar el puerto cuando haya cambiado",
+                "da": "Søg efter porten, når den er ændret",
+                "ru": "Искать порт, если он изменился",
+                "pl": "Szukaj portu, gdy się zmienił",
+                "ko": "포트가 바뀌면 찾기",
+                "ar": "البحث عن المنفذ عند تغيّره"
+              },
+              "hint": {
+                "en": "Wireless debugging gets a new port every time it is switched on. When the device no longer answers and Homey does not see the new port on the network, Homey tries all possible ports on the device, once. Some routers report this as a port scan. Turn it off if yours does; you then enter the new port above yourself.",
+                "nl": "Draadloze foutopsporing krijgt elke keer dat het wordt aangezet een nieuwe poort. Als het apparaat niet meer antwoordt en Homey de nieuwe poort niet op het netwerk ziet, probeert Homey één keer alle mogelijke poorten op het apparaat. Sommige routers melden dit als een poortscan. Zet het dan uit; je vult de nieuwe poort hierboven dan zelf in.",
+                "de": "Debugging über WLAN bekommt bei jedem Einschalten einen neuen Port. Wenn das Gerät nicht mehr antwortet und Homey den neuen Port nicht im Netzwerk sieht, probiert Homey einmal alle möglichen Ports auf dem Gerät aus. Manche Router melden das als Portscan. Schalte es dann aus; den neuen Port trägst du dann oben selbst ein.",
+                "fr": "Le débogage sans fil reçoit un nouveau port à chaque activation. Quand l'appareil ne répond plus et que Homey ne voit pas le nouveau port sur le réseau, Homey essaie une fois tous les ports possibles sur l'appareil. Certains routeurs signalent cela comme un scan de ports. Dans ce cas, désactivez cette option ; vous saisissez alors vous-même le nouveau port ci-dessus.",
+                "it": "Il debug wireless riceve una nuova porta ogni volta che viene attivato. Quando il dispositivo non risponde più e Homey non vede la nuova porta sulla rete, Homey prova una volta tutte le porte possibili sul dispositivo. Alcuni router lo segnalano come scansione delle porte. In tal caso disattiva questa opzione; inserirai tu la nuova porta qui sopra.",
+                "sv": "Trådlös felsökning får en ny port varje gång det slås på. När enheten inte längre svarar och Homey inte ser den nya porten i nätverket provar Homey alla möjliga portar på enheten, en gång. Vissa routrar rapporterar detta som en portskanning. Stäng i så fall av det här; då anger du själv den nya porten ovan.",
+                "no": "Trådløs feilsøking får en ny port hver gang det slås på. Når enheten ikke lenger svarer og Homey ikke ser den nye porten på nettverket, prøver Homey alle mulige porter på enheten, én gang. Noen rutere melder dette som en portskanning. Slå det i så fall av; da skriver du selv inn den nye porten ovenfor.",
+                "es": "La depuración inalámbrica recibe un puerto nuevo cada vez que se activa. Cuando el dispositivo deja de responder y Homey no ve el puerto nuevo en la red, Homey prueba una vez todos los puertos posibles del dispositivo. Algunos routers lo notifican como un escaneo de puertos. En ese caso, desactívalo; entonces introduces tú el puerto nuevo arriba.",
+                "da": "Trådløs fejlretning får en ny port, hver gang det slås til. Når enheden ikke længere svarer, og Homey ikke ser den nye port på netværket, prøver Homey alle mulige porte på enheden én gang. Nogle routere melder dette som en portscanning. Slå det i så fald fra; så indtaster du selv den nye port ovenfor.",
+                "ru": "Отладка по Wi-Fi получает новый порт при каждом включении. Если устройство перестало отвечать и Homey не видит новый порт в сети, Homey один раз перебирает все возможные порты на устройстве. Некоторые роутеры сообщают об этом как о сканировании портов. В таком случае отключите эту настройку и вводите новый порт выше вручную.",
+                "pl": "Debugowanie bezprzewodowe dostaje nowy port przy każdym włączeniu. Gdy urządzenie przestaje odpowiadać, a Homey nie widzi nowego portu w sieci, Homey jeden raz sprawdza wszystkie możliwe porty na urządzeniu. Niektóre routery zgłaszają to jako skanowanie portów. Wtedy wyłącz tę opcję; nowy port wpiszesz sam powyżej.",
+                "ko": "무선 디버깅은 켤 때마다 새 포트를 받아요. 기기가 더 이상 응답하지 않고 Homey가 네트워크에서 새 포트를 보지 못하면, Homey가 기기의 가능한 모든 포트를 한 번 확인해요. 일부 공유기는 이를 포트 스캔으로 알려요. 그런 경우 이 설정을 끄고 새 포트를 위에 직접 입력하세요.",
+                "ar": "يحصل تصحيح الأخطاء اللاسلكي على منفذ جديد في كل مرة يُفعَّل فيها. عندما يتوقف الجهاز عن الاستجابة ولا يرى Homey المنفذ الجديد على الشبكة، يجرّب Homey جميع المنافذ الممكنة على الجهاز مرة واحدة. بعض أجهزة التوجيه تبلّغ عن ذلك كفحص للمنافذ. في هذه الحالة أوقف هذا الإعداد وأدخل المنفذ الجديد أعلاه بنفسك."
+              }
             }
           ]
         },

@@ -910,20 +910,22 @@ class TabletDevice extends Homey.Device {
 
   async findAddressNow(err) {
     const { host, port } = this.config;
-    // Looking at all ports is only useful while the device is there (it refuses the old
-    // port), and not on every retry: after 1, 2, 4 ... up to 15 minutes.
-    const now = Date.now();
-    const scan = err.code === 'ECONNREFUSED' && now >= (this.nextScanAt || 0);
+    // Looking at all ports is only done while the device is there (it refuses the old port),
+    // and once per outage: with Wireless debugging off there is nothing to find, and routers
+    // report every look as a port scan (Peter_Kawa's Draytek mailed him each time). The
+    // setting turns it off altogether.
+    const scan = err.code === 'ECONNREFUSED' && this.config.port_search !== false && !this.portsSearched;
     const opts = { host, port, serial: this.serial(), scan, scanFrom: this.scanFrom };
     const found = await this.driver.findAddress(opts);
     if (opts.scanned) {
+      // Cut short by the time limit: go on at the next retry. Otherwise that was it.
       this.scanFrom = opts.scanNext || undefined;
-      // Cut short: go on at the next retry. Done: wait longer every time.
-      this.scanWait = opts.scanNext ? 0 : Math.min((this.scanWait || 30000) * 2, 15 * 60000);
-      this.nextScanAt = now + this.scanWait;
+      this.portsSearched = !opts.scanNext;
     }
     if (!found || this.config.host !== host || Number(this.config.port) !== Number(port)) return false;
     this.log(`Nothing answers at ${host}:${port}; the device is at ${found.host}:${found.port} (${found.how})`);
+    this.portsSearched = false;
+    this.scanFrom = undefined;
     await this.useAddress(found.host, found.port);
     return true;
   }
@@ -969,10 +971,12 @@ class TabletDevice extends Homey.Device {
     try {
       const output = await this.client.shell(CMD_STATE, { purpose: 'state check' });
       await this.applyState(output);
+      // Reachable again: the next outage may search for the port once more.
+      this.portsSearched = false;
+      this.scanFrom = undefined;
       if (this.lastError || !this.getAvailable()) {
         this.log('Connected');
         this.lastError = null;
-        this.scanWait = 0; this.nextScanAt = 0; this.scanFrom = undefined;
         await this.setAvailable();
       }
     } catch (err) {
@@ -1076,6 +1080,10 @@ class TabletDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }) {
     this.config = { ...newSettings };
+    if (changedKeys.includes('port_search')) {
+      this.portsSearched = false;
+      this.scanFrom = undefined;
+    }
     if (changedKeys.includes('host') || changedKeys.includes('port')) {
       this.createClient(this.config);
     } else {

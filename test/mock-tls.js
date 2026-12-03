@@ -243,8 +243,17 @@ const listen = (srv) => new Promise((r) => srv.listen(0, '127.0.0.1', () => r(sr
   if (device.settings.port !== port) throw new Error('an announced port that does not answer must be ignored');
   // Only an old announcement, and the stored port is closed: the open ports are searched.
   announced = { x: { name: 'adb-MOCKSERIAL-abc123', address: '127.0.0.1', port: 9 } };
+  // The search can be turned off (routers report it as a port scan), and runs once per outage.
+  device.config.port_search = false; moveTo(10);
+  const searchOff = await device.listener(true).then(() => 'found', () => 'not searched');
+  device.config.port_search = true; device.portsSearched = true; moveTo(10);
+  const searchedBefore = await device.listener(true).then(() => 'found', () => 'not searched');
+  console.log('    port search: setting off ->', searchOff, '| already searched this outage ->', searchedBefore);
+  if (searchOff !== 'not searched' || searchedBefore !== 'not searched' || device.settings.port !== 10) throw new Error('port search must respect the setting and run once per outage');
+  device.portsSearched = false;
   moveTo(10);
   await device.listener(true);
+  if (device.portsSearched) throw new Error('a successful check must allow a new search for the next outage');
   console.log('9d. port found without a usable announcement:', device.settings.port === port);
   if (device.settings.port !== port) throw new Error('the port must be found by looking at the open ports');
   const formPort = (await driver.connectDevice({ host: '127.0.0.1', port: 9 })).port;
