@@ -233,7 +233,7 @@ network with a pure-JavaScript ADB client. No adb binary, no adb server.
   repeated: in 1.1.7 it repeated every 1..15 min while Wireless debugging was off, and
   Peter_Kawa's Draytek (Homey and tablets on different subnets) blocked it as a port scan
   and mailed him each time. The search also stops when most attempts get no answer
-  (`blocked`), and the device setting `port_search` (default on) turns it off. `connectDevice` (pair / repair
+  (`blocked`). `connectDevice` (pair / repair
   form) does the same when the typed port is refused. Wireless debugging devices (port !=
   5555) get `errors.unreachable_wireless`. Mock only: how long the port search takes against
   a real phone from a real Homey is NOT measured.
@@ -241,10 +241,24 @@ network with a pure-JavaScript ADB client. No adb binary, no adb server.
   'apps' })` from the Homey CLI, then homey-api `AthomAppsAPI.getBuilds` / `getCrashes({
   appId, buildId: String(id) })`; the log is in `stack`. They hold users' IPs and sometimes
   an e-mail address: keep them out of the repo.
-- Forum (Peter_Kawa, smarthomesven; Samsung): Wireless debugging switches itself off without
-  a restart. Suspected: Wi-Fi reconnect / roaming to another access point (from memory AOSP
-  AdbDebuggingManager disables it on a disconnect or BSSID change; not re-checked in source).
-  Homey cannot turn it back on.
+- Wireless debugging switching itself off (Peter_Kawa, smarthomesven; Samsung): checked in
+  AOSP `AdbDebuggingManager.java`: it sets `adb_wifi_enabled` to 0 when Wi-Fi is turned off,
+  the Wi-Fi network disconnects, or the BSSID changes (another access point, or the other
+  band of the same router). Turning it on again only works without a question on a BSSID
+  the user allowed with "Always allow on this network". Nothing Samsung-specific was found.
+- Setting `keep_wireless_debugging` (default off): on every Wireless debugging connect
+  `keepWirelessDebugging()` starts a loop on the device as the shell user (`setsid nohup sh
+  -c`, pid in `/data/local/tmp/homey_keep_wd.pid`, found back via `/proc/<pid>/cmdline`) that
+  puts `adb_wifi_enabled` back to 1, waiting 20 s and up to 10 min after tries that did not
+  stick. The loop was run locally with stand-in `settings`/`sleep`; on a real device it is
+  NOT confirmed that it survives the ADB disconnect, nor how the "allow on this network?"
+  question behaves when it is repeated. Gone after a device restart.
+- Port finding order in `driver.findAddress`: Homey's discovery results, then
+  `lib/MdnsQuery.js` (our own mDNS PTR question with the unicast-response bit, sent to the
+  group and straight to the device's port 5353; mock only, NOT confirmed that a Homey app may
+  send it or that Android answers a direct question), then the port search. The device
+  setting `port_search` is now OFF by default (routers report it); the pairing form still
+  searches once when the typed port is refused.
 - App id is `com.android.adb` (changed from `com.example.adbtablet`: devices paired under the old id must be paired again). Author: Martijn Poppen <adb@martijnpoppen.nl>.
 
 ## Ideas not built yet

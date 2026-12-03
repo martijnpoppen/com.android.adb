@@ -3623,9 +3623,44 @@
               }
             },
             {
+              "id": "keep_wireless_debugging",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Turn Wireless debugging back on by itself",
+                "nl": "Draadloze foutopsporing vanzelf weer aanzetten",
+                "de": "Debugging über WLAN von selbst wieder einschalten",
+                "fr": "Réactiver le débogage sans fil automatiquement",
+                "it": "Riattiva da solo il debug wireless",
+                "sv": "Slå på Trådlös felsökning igen automatiskt",
+                "no": "Slå på Trådløs feilsøking igjen automatisk",
+                "es": "Volver a activar sola la depuración inalámbrica",
+                "da": "Slå Trådløs fejlretning til igen automatisk",
+                "ru": "Включать отладку по Wi-Fi снова автоматически",
+                "pl": "Samoczynnie włączaj ponownie debugowanie bezprzewodowe",
+                "ko": "무선 디버깅을 자동으로 다시 켜기",
+                "ar": "إعادة تفعيل تصحيح الأخطاء اللاسلكي تلقائياً"
+              },
+              "hint": {
+                "en": "Android switches Wireless debugging off when the Wi-Fi connection drops or the device moves to another access point. With this on, Homey leaves a small task running on the device that switches it back on, usually within half a minute. The first time on each access point the device asks for permission: choose \"Always allow on this network\". After a restart of the device you turn Wireless debugging on once yourself.",
+                "nl": "Android zet Draadloze foutopsporing uit als de wifi-verbinding wegvalt of het apparaat naar een ander toegangspunt overstapt. Met deze instelling laat Homey een kleine taak op het apparaat draaien die het weer aanzet, meestal binnen een halve minuut. De eerste keer op elk toegangspunt vraagt het apparaat om toestemming: kies \"Altijd toestaan op dit netwerk\". Na een herstart van het apparaat zet je Draadloze foutopsporing één keer zelf aan.",
+                "de": "Android schaltet Debugging über WLAN aus, wenn die WLAN-Verbindung abbricht oder das Gerät zu einem anderen Zugangspunkt wechselt. Mit dieser Einstellung lässt Homey eine kleine Aufgabe auf dem Gerät laufen, die es wieder einschaltet, meist innerhalb einer halben Minute. Beim ersten Mal an jedem Zugangspunkt fragt das Gerät um Erlaubnis: Wähle \"In diesem Netzwerk immer zulassen\". Nach einem Neustart des Geräts schaltest du Debugging über WLAN einmal selbst ein.",
+                "fr": "Android désactive le débogage sans fil quand la connexion Wi-Fi est perdue ou que l'appareil passe à un autre point d'accès. Avec cette option, Homey laisse une petite tâche tourner sur l'appareil qui le réactive, généralement en moins d'une demi-minute. La première fois sur chaque point d'accès, l'appareil demande l'autorisation : choisissez \"Toujours autoriser sur ce réseau\". Après un redémarrage de l'appareil, activez une fois le débogage sans fil vous-même.",
+                "it": "Android disattiva il debug wireless quando la connessione Wi-Fi cade o il dispositivo passa a un altro punto di accesso. Con questa opzione Homey lascia in esecuzione sul dispositivo una piccola attività che lo riattiva, di solito entro mezzo minuto. La prima volta su ogni punto di accesso il dispositivo chiede il permesso: scegli \"Consenti sempre su questa rete\". Dopo un riavvio del dispositivo attiva tu una volta il debug wireless.",
+                "sv": "Android stänger av Trådlös felsökning när Wi-Fi-anslutningen bryts eller enheten byter till en annan åtkomstpunkt. Med det här på låter Homey en liten uppgift köra på enheten som slår på det igen, oftast inom en halv minut. Första gången på varje åtkomstpunkt frågar enheten om tillåtelse: välj \"Tillåt alltid i det här nätverket\". Efter en omstart av enheten slår du själv på Trådlös felsökning en gång.",
+                "no": "Android slår av Trådløs feilsøking når Wi-Fi-tilkoblingen faller ut eller enheten bytter til et annet tilgangspunkt. Med dette på lar Homey en liten oppgave kjøre på enheten som slår det på igjen, vanligvis innen et halvt minutt. Første gang på hvert tilgangspunkt spør enheten om tillatelse: velg \"Tillat alltid på dette nettverket\". Etter en omstart av enheten slår du selv på Trådløs feilsøking én gang.",
+                "es": "Android desactiva la depuración inalámbrica cuando se pierde la conexión Wi-Fi o el dispositivo cambia a otro punto de acceso. Con esta opción, Homey deja una pequeña tarea en el dispositivo que la vuelve a activar, normalmente en menos de medio minuto. La primera vez en cada punto de acceso el dispositivo pide permiso: elige \"Permitir siempre en esta red\". Tras reiniciar el dispositivo, activa tú una vez la depuración inalámbrica.",
+                "da": "Android slår Trådløs fejlretning fra, når Wi-Fi-forbindelsen afbrydes, eller enheden skifter til et andet adgangspunkt. Med dette slået til lader Homey en lille opgave køre på enheden, som slår det til igen, som regel inden for et halvt minut. Første gang på hvert adgangspunkt beder enheden om tilladelse: vælg \"Tillad altid på dette netværk\". Efter en genstart af enheden slår du selv Trådløs fejlretning til én gang.",
+                "ru": "Android отключает отладку по Wi-Fi, когда пропадает подключение Wi-Fi или устройство переходит на другую точку доступа. С этой настройкой Homey оставляет на устройстве небольшую задачу, которая включает её снова, обычно в течение полминуты. В первый раз на каждой точке доступа устройство спрашивает разрешение: выберите «Всегда разрешать в этой сети». После перезагрузки устройства один раз включите отладку по Wi-Fi сами.",
+                "pl": "Android wyłącza debugowanie bezprzewodowe, gdy połączenie Wi-Fi zostanie przerwane lub urządzenie przełączy się na inny punkt dostępu. Po włączeniu tej opcji Homey zostawia na urządzeniu małe zadanie, które włącza je ponownie, zwykle w ciągu pół minuty. Za pierwszym razem przy każdym punkcie dostępu urządzenie pyta o zgodę: wybierz \"Zawsze zezwalaj w tej sieci\". Po ponownym uruchomieniu urządzenia włącz debugowanie bezprzewodowe raz samodzielnie.",
+                "ko": "Android는 Wi-Fi 연결이 끊기거나 기기가 다른 액세스 포인트로 옮겨 가면 무선 디버깅을 꺼요. 이 설정을 켜면 Homey가 기기에 작은 작업을 실행해 두고, 이 작업이 보통 30초 안에 무선 디버깅을 다시 켜요. 액세스 포인트마다 처음에는 기기가 허용할지 물어봐요. \"이 네트워크에서 항상 허용\"을 선택하세요. 기기를 재시작한 뒤에는 무선 디버깅을 한 번 직접 켜야 해요.",
+                "ar": "يوقف Android تصحيح الأخطاء اللاسلكي عند انقطاع اتصال Wi-Fi أو انتقال الجهاز إلى نقطة وصول أخرى. عند تفعيل هذا الإعداد يترك Homey مهمة صغيرة تعمل على الجهاز تعيد تفعيله، غالباً خلال نصف دقيقة. في المرة الأولى على كل نقطة وصول يطلب الجهاز الإذن: اختر \"السماح دائماً على هذه الشبكة\". بعد إعادة تشغيل الجهاز فعّل تصحيح الأخطاء اللاسلكي مرة واحدة بنفسك."
+              }
+            },
+            {
               "id": "port_search",
               "type": "checkbox",
-              "value": true,
+              "value": false,
               "label": {
                 "en": "Search for the port when it has changed",
                 "nl": "Poort zoeken als die veranderd is",

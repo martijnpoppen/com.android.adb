@@ -132,6 +132,18 @@ function parseMedia(output) {
   return sessions.find((s) => s.playing) || sessions.find((s) => s.track) || sessions[0];
 }
 
+// A loop on the device that turns Wireless debugging back on after Android switched it off.
+// Waits longer after each try that did not stick (no Wi-Fi, or the "allow on this network?"
+// question is still unanswered), up to 10 minutes. No single quotes inside: it runs in sh -c '...'.
+const KEEPER_PID = '/data/local/tmp/homey_keep_wd.pid';
+const KEEPER_LOOP = `echo $$ > ${KEEPER_PID}; w=20; while true; do sleep $w; `
+  + 'if [ "$(settings get global adb_wifi_enabled)" = "0" ]; then settings put global adb_wifi_enabled 1; sleep 5; '
+  + 'if [ "$(settings get global adb_wifi_enabled)" = "0" ]; then w=$((w*2)); [ $w -gt 600 ] && w=600; else w=20; fi; '
+  + 'else w=20; fi; done';
+const KEEPER_RUNNING = `grep -q adb_wifi_enabled "/proc/$(cat ${KEEPER_PID} 2>/dev/null)/cmdline" 2>/dev/null`;
+const CMD_KEEPER_START = `if ${KEEPER_RUNNING}; then echo running; else $(command -v setsid) nohup sh -c '${KEEPER_LOOP}' >/dev/null 2>&1 </dev/null & echo started; fi`;
+const CMD_KEEPER_STOP = `if ${KEEPER_RUNNING}; then kill "$(cat ${KEEPER_PID})"; fi; rm -f ${KEEPER_PID}; echo stopped`;
+
 /** Quotes a value for use as a single shell argument on the device. */
 function quote(value) {
   return `'${String(value).replace(/'/g, "'\\''")}'`;
@@ -229,6 +241,7 @@ class TabletDevice extends Homey.Device {
     this.client.on('connect', ({ secure, purpose }) => {
       const why = purpose && purpose.length > 80 ? `${purpose.slice(0, 80)}...` : purpose;
       this.log(`ADB connected to ${host}:${port} (${secure ? 'Wireless debugging' : 'classic ADB'}) for: ${why || '?'}`);
+      if (secure && this.config.keep_wireless_debugging === true) this.keepWirelessDebugging(true).catch(this.error);
     });
     this.client.on('disconnect', ({ reason }) => this.log(`ADB disconnected: ${DISCONNECT_REASONS[reason] || reason}`));
   }
@@ -852,6 +865,18 @@ class TabletDevice extends Homey.Device {
     this.applyDiscovery(discoveryResult).catch(this.error);
   }
 
+  /**
+   * Android switches Wireless debugging off when Wi-Fi drops or the device moves to another
+   * access point (AdbDebuggingManager). Homey cannot switch it back on from outside, so it
+   * leaves a small task running on the device (as the shell user, until the next restart)
+   * that does. Android then gives it a new port, which Homey finds again.
+   */
+  async keepWirelessDebugging(on) {
+    const output = await this.client.shell(on ? CMD_KEEPER_START : CMD_KEEPER_STOP, { purpose: 'keep Wireless debugging on' });
+    if (this.keeperState !== output) this.log(`Task that turns Wireless debugging back on: ${output || '?'}`);
+    this.keeperState = output;
+  }
+
   /** The serial number, for devices whose id is one (not the random id of a device without). */
   serial() {
     const id = String(this.getData().id);
@@ -912,9 +937,9 @@ class TabletDevice extends Homey.Device {
     const { host, port } = this.config;
     // Looking at all ports is only done while the device is there (it refuses the old port),
     // and once per outage: with Wireless debugging off there is nothing to find, and routers
-    // report every look as a port scan (Peter_Kawa's Draytek mailed him each time). The
-    // setting turns it off altogether.
-    const scan = err.code === 'ECONNREFUSED' && this.config.port_search !== false && !this.portsSearched;
+    // report every look as a port scan (Peter_Kawa's Draytek mailed him each time). So it
+    // is a setting, off unless the user turns it on.
+    const scan = err.code === 'ECONNREFUSED' && this.config.port_search === true && !this.portsSearched;
     const opts = { host, port, serial: this.serial(), scan, scanFrom: this.scanFrom };
     const found = await this.driver.findAddress(opts);
     if (opts.scanned) {
@@ -1080,6 +1105,9 @@ class TabletDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }) {
     this.config = { ...newSettings };
+    if (changedKeys.includes('keep_wireless_debugging') && Number(newSettings.port) !== 5555) {
+      this.keepWirelessDebugging(newSettings.keep_wireless_debugging === true).catch(this.error);
+    }
     if (changedKeys.includes('port_search')) {
       this.portsSearched = false;
       this.scanFrom = undefined;

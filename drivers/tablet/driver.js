@@ -7,6 +7,7 @@ const CredentialStore = require('../../lib/CredentialStore');
 const { pair } = require('../../lib/AdbPairing');
 const { localizeError } = require('../../lib/errors');
 const { findOpenPorts } = require('../../lib/PortFinder');
+const { queryAdbPort } = require('../../lib/MdnsQuery');
 
 class TabletDriver extends Homey.Driver {
 
@@ -157,7 +158,9 @@ class TabletDriver extends Homey.Driver {
   /**
    * Where a Wireless debugging device listens now. Nothing is taken on trust: Homey keeps
    * announcements of ports that are long closed, so every candidate is connected to first.
-   * 1. what is announced on the network, newest first; 2. the open ports on the device itself.
+   * 1. what Homey saw announced on the network, newest first; 2. what the device answers
+   * when asked (mDNS); 3. the open ports on the device itself (reported by some routers as a
+   * port scan, so only when `scan` is set).
    *
    * @param {object} opts
    * @param {string} opts.host
@@ -187,6 +190,12 @@ class TabletDriver extends Homey.Driver {
     for (const { address, port: announcedPort } of candidates) {
       if (!fresh(address, announcedPort)) continue;
       if (await this.answersAt(address, Number(announcedPort), serial)) return { host: address, port: Number(announcedPort), how: 'announced on the network' };
+    }
+    // Homey's memory did not help: ask the device itself (one small mDNS question).
+    const answers = await queryAdbPort({ host, serial, targets: this.mdnsTargets }).catch(() => []);
+    for (const answer of answers) {
+      if ((sameHost && answer.host !== host) || !fresh(answer.host, answer.port)) continue;
+      if (await this.answersAt(answer.host, answer.port, serial)) return { host: answer.host, port: answer.port, how: 'the device told us when asked' };
     }
     if (!scan) return null;
     const started = Date.now();

@@ -58,7 +58,7 @@ const pairingServer = tls.createServer({ ...deviceTls, requestCert: true, reject
 });
 
 let wake = 'Asleep'; let vol = 9;
-let call = '0'; let callDirection = ''; let bluetooth = 0; let zen = 0; let rotation = 1; let notifications = []; let rebooted = 0; const triggered = [];
+let keeper = ''; let call = '0'; let callDirection = ''; let bluetooth = 0; let zen = 0; let rotation = 1; let notifications = []; let rebooted = 0; const triggered = [];
 let front = 'com.spotify.music'; let playing = true; let wifiName = 'Home Wi-Fi'; const ran = []; const otherVolumes = { 2: 5, 4: 7, 5: 5 };
 const triggerTokens = {}; const flowTokens = {};
 let cameraOpen = false; let cameraStart = ''; const photos = ['IMG_1.jpg']; let photosAtMarker = 0; let frontBefore = null; let cameraStopped = 0; let lens = 0; let lensSwipes = 0; // lens: Samsung-like, the extras are ignored and the last lens is kept
@@ -149,6 +149,7 @@ const adbd = net.createServer((plain) => {
         else if (svc.includes('pm list packages -3')) out = 'package:com.spotify.music\n';
         else if (svc.includes('pm list packages')) out = 'package:com.android.chrome\npackage:com.spotify.music\npackage:com.android.settings\n';
         else if (svc.includes('dumpsys window')) out = `  mCurrentFocus=Window{a1b2 u0 ${front}/${front}.MainActivity}\n`;
+        if (svc.includes('homey_keep_wd')) { keeper = svc.includes('nohup') ? 'started' : 'stopped'; out = `${keeper}\n`; }
         if (!svc.includes('dumpsys') && !svc.includes('getprop')) console.log('   [device ran]', svc.replace(/^exec:/, ''));
         if (svc.endsWith(':big')) out = BIG; // never ran before: it hung off the logging 'if' above
         s.write(pkt(CMD.OKAY, id, a0));
@@ -243,8 +244,26 @@ const listen = (srv) => new Promise((r) => srv.listen(0, '127.0.0.1', () => r(sr
   if (device.settings.port !== port) throw new Error('an announced port that does not answer must be ignored');
   // Only an old announcement, and the stored port is closed: the open ports are searched.
   announced = { x: { name: 'adb-MOCKSERIAL-abc123', address: '127.0.0.1', port: 9 } };
+  // Homey's own discovery is no help, but the device answers when asked (mDNS).
+  const dgram = require('dgram'); const { encodeName, SERVICE } = require('../lib/MdnsQuery');
+  const instance = `adb-MOCKSERIAL-abc123.${SERVICE}`; let mdnsAsked = 0;
+  const responder = dgram.createSocket('udp4');
+  responder.on('message', (q, from) => {
+    mdnsAsked++;
+    const rr = (name, type, data) => { const h = Buffer.alloc(10); h.writeUInt16BE(type, 0); h.writeUInt16BE(1, 2); h.writeUInt32BE(120, 4); h.writeUInt16BE(data.length, 8); return Buffer.concat([encodeName(name), h, data]); };
+    const srv = Buffer.alloc(6); srv.writeUInt16BE(port, 4);
+    const head = Buffer.alloc(12); head.writeUInt16BE(0x8400, 2); head.writeUInt16BE(1, 6); head.writeUInt16BE(1, 10);
+    responder.send(Buffer.concat([head, rr(SERVICE, 12, encodeName(instance)), rr(instance, 33, Buffer.concat([srv, encodeName('phone.local')]))]), from.port, from.address);
+  });
+  await new Promise((resolve) => responder.bind(0, '127.0.0.1', resolve));
+  driver.mdnsTargets = [{ address: '127.0.0.1', port: responder.address().port }];
+  moveTo(10);
+  await device.listener(true);
+  console.log('    asked the device for its port (mDNS):', device.settings.port === port, '| questions:', mdnsAsked);
+  if (device.settings.port !== port || mdnsAsked < 1) throw new Error('the port must be found by asking the device');
+  responder.close(); driver.mdnsTargets = [{ address: '127.0.0.1', port: 9 }]; // nobody answers from here on
   // The search can be turned off (routers report it as a port scan), and runs once per outage.
-  device.config.port_search = false; moveTo(10);
+  delete device.config.port_search; moveTo(10);
   const searchOff = await device.listener(true).then(() => 'found', () => 'not searched');
   device.config.port_search = true; device.portsSearched = true; moveTo(10);
   const searchedBefore = await device.listener(true).then(() => 'found', () => 'not searched');
@@ -263,6 +282,14 @@ const listen = (srv) => new Promise((r) => srv.listen(0, '127.0.0.1', () => r(sr
   if (!/Wireless debugging is still turned on/.test(wirelessMessage)) throw new Error('wireless unreachable message');
   announced = { x: { name: 'adb-MOCKSERIAL-abc123', address: '127.0.0.1', port } };
   await device.poll();
+  // The task on the device that turns Wireless debugging back on: only with the setting on.
+  if (keeper) throw new Error('the keeper task must not start without the setting');
+  await device.onSettings({ newSettings: { ...device.config, keep_wireless_debugging: true }, changedKeys: ['keep_wireless_debugging'] });
+  await new Promise((resolve) => setTimeout(resolve, 300)); const keeperOn = keeper;
+  await device.onSettings({ newSettings: { ...device.config, keep_wireless_debugging: false }, changedKeys: ['keep_wireless_debugging'] });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  console.log('    task that turns Wireless debugging back on: setting on ->', keeperOn, '| off ->', keeper);
+  if (keeperOn !== 'started' || keeper !== 'stopped') throw new Error('keeper task');
   console.log('10. migrated caps:', device.added.join(','), '| state:', JSON.stringify(device.caps), 'volumeMax =', device.volumeMax, 'pluggedIn =', device.pluggedIn);
   await device.listeners.dim(0.6); await device.listeners.volume_set(0.5); await device.poll();
   console.log('11. after set: dim =', device.caps.dim, 'volume =', device.caps.volume_set,
